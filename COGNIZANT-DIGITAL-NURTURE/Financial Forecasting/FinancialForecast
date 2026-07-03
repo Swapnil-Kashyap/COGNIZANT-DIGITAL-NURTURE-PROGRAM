@@ -1,0 +1,59 @@
+import java.util.HashMap;
+import java.util.Map;
+
+public class FinancialForecast {
+
+    /**
+     * Basic Recursive Method
+     * Formula: FV = (1 + rate) * Previous Year's Value
+     */
+    public static double predictValue(double initialAmount, double rate, int years) {
+        // Base Case: 0 years of growth means we return the initial amount
+        if (years == 0) {
+            return initialAmount;
+        }
+        
+        // Recursive Step: Multiply by growth rate, and reduce years by 1
+        return (1 + rate) * predictValue(initialAmount, rate, years - 1);
+    }
+
+    /**
+     * Optimized Recursive Method (Memoization)
+     * Caches previously calculated years to prevent redundant computations.
+     */
+    public static double predictValueOptimized(double initialAmount, double rate, int years, Map<Integer, Double> cache) {
+        if (years == 0) {
+            return initialAmount;
+        }
+
+        // 1. Check if we have already calculated the value for this specific year
+        if (cache.containsKey(years)) {
+            return cache.get(years);
+        }
+
+        // 2. If not, perform the recursive calculation
+        double result = (1 + rate) * predictValueOptimized(initialAmount, rate, years - 1, cache);
+
+        // 3. Store the result in the cache before returning it
+        cache.put(years, result);
+        
+        return result;
+    }
+
+    public static void main(String[] args) {
+        double initialInvestment = 10000.00;
+        double annualGrowthRate = 0.07; // 7% growth
+        int forecastYears = 10;
+
+        System.out.println("--- Financial Forecast Start ---");
+
+        // Running basic recursion
+        double futureValue = predictValue(initialInvestment, annualGrowthRate, forecastYears);
+        System.out.printf("Basic: Projected value after %d years: $%.2f%n", forecastYears, futureValue);
+
+        // Running optimized recursion
+        Map<Integer, Double> memo = new HashMap<>();
+        double optimizedValue = predictValueOptimized(initialInvestment, annualGrowthRate, forecastYears, memo);
+        System.out.printf("Optimized: Projected value after %d years: $%.2f%n", forecastYears, optimizedValue);
+    }
+}
